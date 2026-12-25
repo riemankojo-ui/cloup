@@ -273,11 +273,13 @@
     }
   }
 
-  const GOOGLE_WEB_CLIENT_ID = 'PASTE_WEB_CLIENT_ID_HERE';
+  const GOOGLE_WEB_CLIENT_ID = 'YOUR_WEB_CLIENT_ID';
   let socialReady = null;
   async function nativeGoogleLogin() {
     if (busy) return;
-    const SL = isNative ? Capacitor.registerPlugin('SocialLogin') : null;
+    const SL = isNative ? ((Capacitor.Plugins && Capacitor.Plugins.SocialLogin) || (Capacitor.registerPlugin && Capacitor.registerPlugin('SocialLogin'))) : null;
+    if (isNative && !SL) return setMsg('Google plugin is missing from this APK.', 'err');
+    if (isNative && GOOGLE_WEB_CLIENT_ID.indexOf('PASTE') === 0) return setMsg('Google web client ID is not set yet.', 'err');
     if (!SL || GOOGLE_WEB_CLIENT_ID.indexOf('PASTE') === 0) return googleLogin();
     const gb = document.getElementById('ca-google');
     busy = true;
